@@ -3,29 +3,66 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Product; // Memanggil Model Product
+use App\Models\Product; // Pastikan ini ada
 
 class FrontendController extends Controller
 {
-    // 1. Menampilkan Halaman Utama (Daftar Menu)
+    // 1. Halaman Utama
     public function index()
     {
-        // Ambil semua data produk dari database
-        $products = Product::all(); 
-        
-        // Kirim data produk ke tampilan (view)
-        // Pastikan kamu punya file di resources/views/frontend/home.blade.php
-        return view('frontend.home', compact('products')); 
+        $products = Product::all();
+        $cart_count = count((array) session()->get('cart', []));
+        return view('frontend.home', compact('products', 'cart_count'));
     }
 
-    // 2. Menampilkan Halaman Checkout (Pemesanan)
+    // 2. Halaman Checkout
     public function checkout($id)
     {
-        // Ambil 1 data produk berdasarkan ID yang diklik
         $product = Product::findOrFail($id);
-        
-        // Arahkan ke halaman form checkout
-        // Pastikan kamu punya file di resources/views/frontend/checkout.blade.php
-        return view('frontend.checkout', compact('product'));
+        $cart_count = count((array) session()->get('cart', []));
+        return view('frontend.checkout', compact('product', 'cart_count'));
+    }
+
+    // 3. Tambah ke Keranjang
+    public function addToCart($id)
+    {
+        $product = Product::findOrFail($id);
+        $cart = session()->get('cart', []);
+
+        // Jika produk sudah ada di keranjang, tambah quantity
+        if(isset($cart[$id])) {
+            $cart[$id]['quantity']++;
+        } else {
+            // Jika belum, buat data baru di keranjang
+            $cart[$id] = [
+                "nama_produk" => $product->nama_produk,
+                "quantity" => 1,
+                "harga" => $product->harga,
+                "gambar" => $product->gambar,
+                "kategori" => $product->kategori
+            ];
+        }
+
+        session()->put('cart', $cart);
+        return redirect()->back()->with('success', 'Produk berhasil ditambahkan ke keranjang!');
+    }
+
+    // 4. Lihat Keranjang
+    public function viewCart()
+    {
+        $cart = session()->get('cart', []);
+        $cart_count = count($cart);
+        return view('frontend.cart', compact('cart', 'cart_count'));
+    }
+
+    // 5. Hapus dari Keranjang
+    public function removeFromCart($id)
+    {
+        $cart = session()->get('cart', []);
+        if(isset($cart[$id])) {
+            unset($cart[$id]);
+            session()->put('cart', $cart);
+        }
+        return redirect()->back()->with('success', 'Produk berhasil dihapus dari keranjang!');
     }
 }
