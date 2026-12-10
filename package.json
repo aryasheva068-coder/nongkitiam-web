@@ -5,8 +5,7 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "hot": "vite dev --host",
-        "postinstall": "vite build"
+        "hot": "vite dev --host"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
