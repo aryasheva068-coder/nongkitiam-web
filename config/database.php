@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Support\Str;
-use PDO; // Pastikan PDO di-import
 
 return [
 
@@ -48,9 +47,9 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            // PERBAIKAN: Mematikan verifikasi sertifikat SSL untuk Wasmer
+            // Mematikan verifikasi sertifikat SSL (untuk Wasmer)
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => false,
+                \PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => false,
             ]) : [],
         ],
 
@@ -70,7 +69,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => false,
+                \PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => false,
             ]) : [],
         ],
 
